@@ -1,6 +1,6 @@
 ## 模块说明
 
-### 核心系统模块（第 6-12 课）
+### 核心系统模块
 
 | 模块 | 用途 | 关键接口 |
 |------|------|---------|
@@ -16,19 +16,19 @@
 | `api_service.py` | FastAPI 服务（同步 + SSE 流式接口），通过中间件挂载用户上下文，并把请求级参数与系统默认配置分层处理 | `POST /api/v1/query`、`POST /api/v1/query/stream`，支持 `source_id`、`use_schema_linking` / `use_indicator_rag` 和 `x-user-role` / `x-user-region` |
 | `schema_generator.py` | 从数据库 information_schema 自动提取表结构 | `generate_schema() → str` |
 
-### Agent 预备模块（第 22 课）
+### Agent 预备模块
 
 | 模块 | 用途 | 关键接口 |
 |------|------|---------|
 | `query_decomposer.py` | 将复杂分析问题拆解为结构化子任务列表；当前会把数据库 Schema、可用分析维度和可用指标注入拆解 Prompt，并在解析后校验维度合法性、任务复杂度，必要时自动重试一次 | `build_decomposition_prompt(question) → (system_msg, prompt)`、`QueryDecomposer.decompose(question) → dict` |
 
-### Agent 执行主链（第 23-25 课）
+### Agent 执行主链
 
 | 模块 | 用途 | 关键接口 |
 |------|------|---------|
-| `agent_planner.py` | 实现 Plan Generator、Step Executor、Result Summarizer，并串成可运行的 Plan-and-Execute Agent；第 24 课补充中间结果引用、重试、失败跳过、执行状态跟踪，第 25 课新增 `report` 输出并接入 `ReportGenerator`。当前 CLI 会把主链路进度日志输出到终端 `stderr`，便于观察任务执行到哪一步 | `PlanGenerator.build_plan()`、`StepExecutor.execute_plan()`、`PlanAndExecuteAgent.run()`、`uv run agent_planner.py --plan-only`、`uv run agent_planner.py --max-retries 1 --failure-policy skip --storage-backend temp_table` |
+| `agent_planner.py` | 实现 Plan Generator、Step Executor、Result Summarizer，并串成可运行的 Plan-and-Execute Agent；补充中间结果引用、重试、失败跳过、执行状态跟踪，新增 `report` 输出并接入 `ReportGenerator`。当前 CLI 会把主链路进度日志输出到终端 `stderr`，便于观察任务执行到哪一步 | `PlanGenerator.build_plan()`、`StepExecutor.execute_plan()`、`PlanAndExecuteAgent.run()`、`uv run agent_planner.py --plan-only`、`uv run agent_planner.py --max-retries 1 --failure-policy skip --storage-backend temp_table` |
 | `report_generator.py` | 把多步执行结果整理为结构化分析报告；优先走 LLM 结构化 JSON，再渲染 Markdown，格式异常时回退模板化报告 | `ReportGenerator.generate()`、`AnalysisReport` |
-| `tests/test_agent_planner.py` | 验证计划生成、依赖上下文拼接、执行摘要输出，以及第 24-25 课新增的重试 / 跳过 / 状态记录 / temp table 存储 / report 输出 | `uv run pytest tests/test_agent_planner.py` |
+| `tests/test_agent_planner.py` | 验证计划生成、依赖上下文拼接、执行摘要输出，以及新增的重试 / 跳过 / 状态记录 / temp table 存储 / report 输出 | `uv run pytest tests/test_agent_planner.py` |
 | `tests/test_report_generator.py` | 验证报告解析与模板回退逻辑 | `uv run pytest tests/test_report_generator.py` |
 | `tests/test_query_decomposer.py` | 验证 Schema / 指标注入、维度合法性校验，以及复杂度超标后的自动重试 | `uv run pytest tests/test_query_decomposer.py` |
 | `tests/test_prompt_and_config.py` | 验证“最近 N 个月”仍按 `CURDATE()` 规则处理，以及长 SQL 输出 token 上限 | `uv run pytest tests/test_prompt_and_config.py` |
@@ -37,7 +37,7 @@
 | `tests/test_runtime_factory.py` | 验证运行时工厂按指定数据源装配模块，并确保 `ChatBISystem` 能透传 `source_id` | `uv run pytest tests/test_runtime_factory.py -q` |
 | `tests/test_api_query_options.py` | 验证请求级参数与 `APP_CONFIG["features"]` 的默认值合并逻辑 | `uv run pytest tests/test_api_query_options.py -q` |
 
-### 错误分析与评估模块（第 7-8 课）
+### 错误分析与评估模块
 
 | 模块 | 用途 | 运行方式 |
 |------|------|---------|
@@ -45,17 +45,16 @@
 | `evaluator.py` | Execution Accuracy + Exact Match 自动化评估 | `uv run evaluator.py` |
 | `test_cases.json` | 三层难度测试用例集 | 被 evaluator.py 读取 |
 
-### 指标知识模块（第 9 课 + 第 19 课升级）
+### 指标知识模块
 
 | 模块 | 用途 | 关键接口 |
 |------|------|---------|
-| `indicator_knowledge.py` | 指标识别（关键词匹配，第 9 课原版） | `get_indicator_context(question) → {"detected_indicators", "indicator_block"}` |
-| `indicators.json` | 5 个核心指标定义（第 9 课原版） | JSON 格式 |
-| `indicator_retriever.py` | 指标 RAG 检索（语义检索，第 19 课升级版） | `retrieve_indicator_context(query) → {"detected_indicators", "indicator_block"}`、`retrieve_indicators(query) → [dict]` |
+| `indicator_knowledge.py` | 指标识别（关键词匹配，） | `get_indicator_context(question) → {"detected_indicators", "indicator_block"}` |
+| `indicators.json` | 5 个核心指标定义） | JSON 格式 |
+| `indicator_retriever.py` | 指标 RAG 检索（语义检索） | `retrieve_indicator_context(query) → {"detected_indicators", "indicator_block"}`、`retrieve_indicators(query) → [dict]` |
 | `indicators_full.json` | 13 个核心指标完整知识库（含分层、依赖链、SQL 模板） | JSON 格式 |
 
-### 向量检索与 Schema Linking 模块（第 14-20 课，第四阶段）
-
+### 向量检索与 Schema Linking 模块
 | 模块 | 用途 | 关键接口 |
 |------|------|---------|
 | `vector_search_demo.py` | 手写向量检索演示 | `search_tables(query, index, client) → [(table, score)]` |
@@ -69,9 +68,9 @@
 
 | 模块 | 用途 |
 |------|------|
-| `text2sql_v0.py` | 第 5 课：Zero-shot 单文件原型 |
-| `text2sql_v1.py` | 第 5 课：Few-shot 增强版本 |
-| `text2sql_v2.py` | 第 5 课：COT + 结构化约束版本 |
+| `text2sql_v0.py` | ：Zero-shot 单文件原型 |
+| `text2sql_v1.py` | ：Few-shot 增强版本 |
+| `text2sql_v2.py` | ：COT + 结构化约束版本 |
 
 ---
 
@@ -83,7 +82,7 @@
 代码仓库首次配置仅需执行一次：
 
 ```bash
-# 1. 安装 uv（macOS / Linux）
+# 1. 安装 uv
 curl -LsSf https://astral.sh/uv/install.sh | sh
 source ~/.bashrc   # 或 ~/.zshrc
 
@@ -121,7 +120,7 @@ default = true
 ### 安装依赖与运行脚本
 
 ```bash
-# 安装本课所需依赖（示例）
+# 安装所需依赖（示例）
 uv add pymysql openai
 
 # 查看依赖树
